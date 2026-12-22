@@ -43,9 +43,11 @@
     <div class="mt-7 justify-between gap-4
       text-center text-xs md:flex md:text-left">
       <div class="mb-3 md:mb-0">
-        @ {{ new Date().getFullYear() }} {{ $settings.corporateName }}
-        {{ $settings.address ? `/ ${$settings.address}` : '' }}
-        / {{ $settings.docNumber }}
+        {{ [
+          `© ${new Date().getFullYear()} ${$settings.corporateName || $settings.name}`,
+          $settings.address,
+          $settings.docNumber,
+        ].filter(Boolean).join(' / ') }}
       </div>
       <ALink href="https://www.ecomplus.io/" class="italic text-[#37003c]">
         powered by <b>e-com.plus</b>
