@@ -104,29 +104,28 @@ contraste disso depende do que a foto tem naquele ponto, e é o primeiro lugar
 em que a legibilidade cai quando alguém troca a imagem pelo CMS. Neste tema
 essa conta não fecha, então o rótulo desce para uma faixa sólida.
 
+## De onde vêm os dados
+
+- **A especificação vem do cadastro.** Card, ficha do produto e filtros leem
+  `product.specifications` por `src/lib/specs.ts` (tarja, princípio ativo, dosagem, apresentação). Produto sem a chave
+  simplesmente não mostra o dado. Na demo quem preenche é
+  `demo-catalog/specs-curadas.mjs`.
+- **Busca e relacionados ficam no nicho** por `fixedParams` em
+  `content/pages/search.json`. A demo divide a loja 1011 com outros quinze
+  temas. Loja com catálogo próprio pode apagar esse campo.
+
 ## ⚠️ O que é estático e precisa de catálogo para funcionar
 
 | O quê | Onde | Como ligar |
 |---|---|---|
-| **Tarja do card** | `ProductCard.vue` | `specifications.tarja` no produto |
-| Princípio ativo e dosagem | `ProductCard.vue` | `specifications.principio_ativo`, `.dosagem` |
-| "Genérico a partir de R$ 8,90" | `ProductCard.vue` | Menor preço do grupo de equivalentes |
 | Grupos de equivalentes | `EquivalenteSection.astro` | Agrupar por princípio ativo + dosagem, ordenar por preço |
 
-### A tarja simulada merece um parágrafo próprio
+### A tarja só sai do cadastro
 
-Nas outras variantes o dado estático é uma spec: mostrar "Drop 10 mm" errado é
-feio. Aqui o dado estático é **classificação legal**, e mostrá-la errada é
-outra categoria de problema.
-
-`tarjaDoSku()` deriva a faixa de um hash do SKU — uma em cada quatro sai com
-tarja — **só** para que a demonstração mostre os dois fluxos na mesma vitrine.
-Se todos os cards trouxessem a mesma faixa, a metade mais importante do tema
-ficaria invisível no print e no clique.
-
-**Nenhuma loja real pode derivar tarja de qualquer coisa que não seja o
-cadastro do produto.** Em produção isso é
-`product.specifications?.tarja?.[0]?.value`, e nada mais.
+Nas outras variantes uma spec errada é feia. Aqui ela é **classificação legal**.
+A primeira versão derivava a tarja de um hash do SKU para a demo mostrar os dois
+fluxos. Isso saiu: `ProductCard.vue` e `NichoFicha.vue` leem só
+`specifications.tarja`, e produto sem a chave não ganha faixa nenhuma. **Manter.**
 
 ### A seção de equivalentes só trata de item sem tarja
 
