@@ -14,7 +14,7 @@ export interface Props {
 }
 const { statusCode } = Astro.props;
 const { routeContext } = Astro.locals;
-const searchQuery = queryEscopoBusca(await lerEscopoBusca(routeContext.getContent));
+const searchQuery = queryEscopoBusca(await lerEscopoBusca(routeContext));
 ---
 
 <main>

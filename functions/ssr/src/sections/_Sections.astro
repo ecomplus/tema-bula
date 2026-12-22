@@ -1,6 +1,7 @@
 ---
 import { usePageSections } from '@@sf/layouts/use-page-main';
 import useSharedData from '@@sf/composables/use-shared-data';
+import { lerEscopoBusca } from '~/lib/escopo-busca';
 import { buscarRelacionados } from '~/lib/relacionados';
 import { anexarSpecs } from '~/lib/specs';
 import Breadcrumbs from '~/components/Breadcrumbs.vue';
@@ -18,6 +19,12 @@ import SearchShowcaseSection from '~/sections/SearchShowcaseSection.astro';
 import EquivalenteSection from '~/sections/EquivalenteSection.astro';
 
 const { routeContext } = Astro.locals;
+if (routeContext.isSearchPage) {
+  /* Na loja de demonstração a busca fica no nicho. Ver `~/lib/escopo-demo`. */
+  const busca: any = routeContext.cmsContent?.sections
+    ?.find(({ type }) => type === 'search-showcase');
+  if (busca) busca.fixedParams = await lerEscopoBusca(routeContext);
+}
 const { sections } = await usePageSections({
   routeContext,
   handleCustomSection: async (type, content) => ({ props: content }),

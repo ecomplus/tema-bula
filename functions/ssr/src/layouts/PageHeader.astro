@@ -15,7 +15,7 @@ const {
 } = await usePageHeader({ routeContext });
 const layoutContent = await routeContext.getContent('layout') as Record<string, any>;
 const atalhos = layoutContent.header.custom?.atalhos || [];
-const escopoBusca = await lerEscopoBusca(routeContext.getContent);
+const escopoBusca = await lerEscopoBusca(routeContext);
 const { getInlineClientJS } = await useSharedData({ field: 'categories' });
 ---
 
