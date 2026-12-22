@@ -6,12 +6,15 @@ import {
   i19notFound,
   i19popularProducts,
 } from '@@i18n';
+import { lerEscopoBusca, queryEscopoBusca } from '~/lib/escopo-busca';
 import ProductShelf from '~/components/ProductShelf.vue';
 
 export interface Props {
   statusCode?: number;
 }
 const { statusCode } = Astro.props;
+const { routeContext } = Astro.locals;
+const searchQuery = queryEscopoBusca(await lerEscopoBusca(routeContext.getContent));
 ---
 
 <main>
@@ -48,6 +51,11 @@ const { statusCode } = Astro.props;
     </script>
   </>}
   <article class="mb-9 mt-6 md:mb-12 md:mt-8">
-    <ProductShelf title={i19popularProducts} sort="-views" client:only="vue" />
+    <ProductShelf
+      title={i19popularProducts}
+      sort="-views"
+      searchQuery={searchQuery}
+      client:only="vue"
+    />
   </article>
 </main>

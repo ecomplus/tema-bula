@@ -7,6 +7,14 @@
           :key="i"
           :category-tree="categoryTree"
         />
+        <li v-for="atalho in atalhos" :key="atalho.href">
+          <ALink
+            :href="atalho.href"
+            class="block px-6 py-3 text-base text-base-700 no-underline"
+          >
+            {{ atalho.title }}
+          </ALink>
+        </li>
       </ul>
     </nav>
     <footer class="text-base">
@@ -43,6 +51,7 @@
 
 <script setup lang="ts">
 import type { CategoryTree } from '@@sf/composables/use-shop-header';
+import type { Atalho } from '~/components/ShopHeaderMenu.vue';
 import {
   customerName,
   initializeFirebaseAuth,
@@ -56,6 +65,7 @@ import ShopSidenavCategory from '~/components/ShopSidenavCategory.vue';
 
 export type Props = {
   categoryTrees: CategoryTree[];
+  atalhos?: Atalho[];
 }
 defineProps<Props>();
 onMounted(() => initializeFirebaseAuth());

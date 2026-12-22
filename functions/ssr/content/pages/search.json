@@ -1,7 +1,13 @@
 {
   "sections": [
     {
-      "type": "search-showcase"
+      "type": "search-showcase",
+      "fixedParams": {
+        "categories.name": [
+          "Farmacinha",
+          "Cuidado contínuo"
+        ]
+      }
     }
   ]
 }

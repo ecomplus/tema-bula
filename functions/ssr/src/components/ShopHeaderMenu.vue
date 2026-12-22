@@ -38,6 +38,14 @@
           <h3 class="inline">{{ categoryTree.name }}</h3>
         </ALink>
       </li>
+      <li v-for="atalho in atalhos" :key="atalho.href">
+        <ALink
+          :href="atalho.href"
+          class="decoration-2 hover:text-primary hover:underline"
+        >
+          <h3 class="inline">{{ atalho.title }}</h3>
+        </ALink>
+      </li>
     </ul>
   </nav>
 </template>
@@ -46,8 +54,15 @@
 import type { CategoryTree } from '@@sf/composables/use-shop-header';
 import ShopHeaderSubmenu from '~/components/ShopHeaderSubmenu.vue';
 
+/*
+ * Atalhos do menu vêm de `layout.json` (`header.custom.atalhos`). Existem porque
+ * a navegação de um nicho não é só departamento: é filtro ("Sem glúten"),
+ * serviço ("Lista de presentes") e guia ("Medidas").
+ */
+export type Atalho = { title: string, href: string };
 export type Props = {
   inlineMenuTrees: CategoryTree[];
+  atalhos?: Atalho[];
 }
 const props = defineProps<Props>();
 const hasOneLevelSubcategories = computed(() => {

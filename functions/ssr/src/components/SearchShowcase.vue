@@ -38,7 +38,7 @@
                 :key="`t${i}`"
                 class="w-1/3"
               >
-                <a :href="getSearchUrl(term)">{{ term }}</a>
+                <a :href="urlBusca(term)">{{ term }}</a>
               </li>
             </ol>
           </div>
@@ -173,8 +173,9 @@ import {
   ListboxOptions,
   ListboxOption,
 } from '@headlessui/vue';
-import { isMobile, getSearchUrl } from '@@sf/sf-lib';
+import { isMobile } from '@@sf/sf-lib';
 import Drawer from '@@sf/components/Drawer.vue';
+import { urlBusca } from '~/lib/escopo-busca';
 import Pagination from '~/components/Pagination.vue';
 import ProductShelf from '~/components/ProductShelf.vue';
 import SearchFilters from '~/components/SearchFilters.vue';
@@ -185,6 +186,14 @@ const props = withDefaults(defineProps<Props>(), {
   canFetchTermsOnEmpty: true,
 });
 const showcase = ref<HTMLElement | null>(null);
+/*
+ * No build estático `/s` já sai com o catálogo dentro, e o composable só refaz a
+ * consulta quando muda filtro, ordem ou página: `?q=` era ignorado e a busca
+ * mostrava a loja inteira. Sem os produtos prontos ele consulta com o termo.
+ */
+const termoUrl = import.meta.env.SSR || props.term
+  ? null
+  : new URLSearchParams(window.location.search).get('q');
 const {
   searchEngine,
   fetching,
@@ -197,7 +206,11 @@ const {
   sortOption,
   isEmptyResult,
   popularTerms,
-} = useSearchShowcase({ ...props, showcase });
+} = useSearchShowcase({
+  ...props,
+  ...(termoUrl ? { term: termoUrl, products: undefined, resultMeta: undefined } : null),
+  showcase,
+});
 if (import.meta.env.SSR) {
   await fetching;
 }

@@ -2,6 +2,7 @@
 import usePageHeader from '@@sf/layouts/use-page-header';
 import useSharedData from '@@sf/composables/use-shared-data';
 import Picture from '@@sf/components/Picture.astro';
+import { lerEscopoBusca } from '~/lib/escopo-busca';
 import PitchBar from '~/components/PitchBar.vue';
 import ShopHeader from '~/components/ShopHeader.vue';
 
@@ -12,6 +13,9 @@ const {
   pitchBar,
   shopHeader,
 } = await usePageHeader({ routeContext });
+const layoutContent = await routeContext.getContent('layout') as Record<string, any>;
+const atalhos = layoutContent.header.custom?.atalhos || [];
+const escopoBusca = await lerEscopoBusca(routeContext.getContent);
 const { getInlineClientJS } = await useSharedData({ field: 'categories' });
 ---
 
@@ -21,7 +25,7 @@ const { getInlineClientJS } = await useSharedData({ field: 'categories' });
     : <PitchBar {...pitchBar} />}
 </slot>
 <script async is:inline set:html={getInlineClientJS()} />
-<ShopHeader {...shopHeader} client:sf="data:categories">
+<ShopHeader {...shopHeader} atalhos={atalhos} escopoBusca={escopoBusca} client:sf="data:categories">
   <Fragment slot="logo">
     <a href="/">
       <LogoHeading>

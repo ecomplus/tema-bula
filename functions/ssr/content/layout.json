@@ -35,7 +35,27 @@
       ],
       "random": 0
     },
-    "isAlphabeticalSortSubmenu": true
+    "isAlphabeticalSortSubmenu": true,
+    "custom": {
+      "atalhos": [
+        {
+          "title": "Dor e febre",
+          "href": "/farmacinha?f%5Cspecifications.tipo.value=dor%20e%20febre"
+        },
+        {
+          "title": "Glicemia",
+          "href": "/cuidado-continuo?f%5Cspecifications.tipo.value=glicemia"
+        },
+        {
+          "title": "Vitaminas",
+          "href": "/cuidado-continuo?f%5Cspecifications.tipo.value=vitamina"
+        },
+        {
+          "title": "Genérico é igual?",
+          "href": "/p/generico"
+        }
+      ]
+    }
   },
   "footer": {
     "categoriesList": {

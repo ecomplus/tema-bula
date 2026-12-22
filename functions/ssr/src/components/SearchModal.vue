@@ -49,7 +49,7 @@
           </p>
           <ALink
             v-if="productCount > products.length"
-            :href="getSearchUrl(term)"
+            :href="urlBusca(term)"
             class="w-auto whitespace-nowrap text-center ui-btn ui-btn-primary"
           >
             {{ $t.i19seeAll }}
@@ -64,7 +64,7 @@
                 class="shrink-0"
               >
                 <a
-                  :href="getSearchUrl(term)"
+                  :href="urlBusca(term)"
                   class="text-sm font-normal text-base-700 ui-link"
                 >
                   {{ term }}
@@ -82,20 +82,41 @@
 </template>
 
 <script setup lang="ts">
+import type { EscopoBusca } from '~/lib/escopo-busca';
 import {
   type Props as UseSearchModalProps,
   useSearchModal,
 } from '@@sf/composables/use-search-modal';
-import { getSearchUrl } from '@@sf/sf-lib';
+import { SearchEngine } from '@@sf/state/search-engine';
+import { urlBusca } from '~/lib/escopo-busca';
 import ProductShelf from '~/components/ProductShelf.vue';
 
-export type Props = UseSearchModalProps
+export type Props = UseSearchModalProps & { escopo?: EscopoBusca }
 const props = defineProps<Props>();
+const searchEngine = new SearchEngine({ debounce: 300 });
+Object.assign(searchEngine.params, props.escopo);
 const {
   searchHistory,
   isFetching,
   products,
   productCount,
-  linkHits,
-} = useSearchModal(props);
+  linkHits: todosLinks,
+} = useSearchModal({
+  /* Getter, e não valor: o composable observa `term` para refazer a busca. */
+  get term() { return props.term; },
+  searchEngine,
+});
+/* Sugestão de categoria segue o mesmo recorte da busca. */
+const linkHits = computed(() => {
+  const nomes = props.escopo?.['categories.name'];
+  if (!nomes) return todosLinks.value;
+  const { categories = [] } = globalThis.$storefront.data;
+  const isDoRecorte = (slug?: string, nivel = 0): boolean => {
+    const categoria = categories.find((item) => item.slug === slug);
+    if (!categoria) return false;
+    return nomes.includes(categoria.name)
+      || (nivel < 3 && isDoRecorte(categoria.parent?.slug, nivel + 1));
+  };
+  return todosLinks.value.filter(({ href }) => isDoRecorte(href.slice(1)));
+});
 </script>

@@ -44,16 +44,36 @@ export async function getStaticPaths() {
   });
   if (!import.meta.env.BUILD_MINIMAL) {
     paths.push({ params: { slug: 's/' } });
+    /*
+      O build estático gera a página do que a loja anuncia: as categorias em
+      destaque no menu, toda a árvore abaixo delas e os produtos de dentro. O
+      starter gera um produto e uma categoria só, como teste de fumaça — e
+      publicado assim, clicar em qualquer card abre a página de erro.
+
+      Em SSR isto não roda: as rotas são resolvidas a cada visita.
+    */
+    const { header } = await getConfig().getContent('layout');
+    const destaques = header.inlineMenuCategories?.featured || [];
     const {
-      data: { result: products },
-    } = await api.get('products?fields=slug&sort=-sales&limit=1');
-    products.forEach(({ slug }) => {
+      data: { result: todas },
+    } = await api.get('categories?fields=_id,slug,parent.slug&sort=created_at&limit=500');
+    const isAnunciada = (slug?: string, nivel = 0): boolean => {
+      if (!slug || nivel > 3) return false;
+      if (destaques.includes(slug)) return true;
+      const pai = todas.find((item) => item.slug === slug)?.parent;
+      return isAnunciada(pai?.slug, nivel + 1);
+    };
+    const categorias = destaques.length
+      ? todas.filter(({ slug }) => isAnunciada(slug))
+      : todas.slice(0, 1);
+    categorias.forEach(({ slug }) => {
       if (slug) paths.push({ params: { slug } });
     });
+    const ids = categorias.map(({ _id }) => _id).join(',');
     const {
-      data: { result: categories },
-    } = await api.get('categories?fields=slug&sort=created_at&limit=1');
-    categories.forEach(({ slug }) => {
+      data: { result: produtos },
+    } = await api.get(`search/v1?fields=slug&limit=250${ids && `&categories._id=${ids}`}` as 'search/v1');
+    produtos.forEach(({ slug }) => {
       if (slug) paths.push({ params: { slug } });
     });
     const postSlugs = await getConfig().getContent('blog/');
