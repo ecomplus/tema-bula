@@ -1,0 +1,96 @@
+---
+/*
+  ATALHOS VISUAIS — variante Bula (farmácia).
+
+  Todo líder de mercado abre a home com o departamento ILUSTRADO logo abaixo
+  do hero (referência: Pague Menos). Até aqui este tema só tinha o menu de
+  texto, e quem rolava a página não descobria o tamanho do catálogo.
+
+  Vermelho não entra: nesta variante ele é só da tarja.
+
+  Os links são categoria ou categoria + especificação, no formato que a vitrine
+  de busca lê da URL (`?f%5Cspecifications.<chave>.value=`). Nunca `/s/<termo>`:
+  essa rota não existe no build estático e cai na página de erro.
+*/
+import type { CmsFields, InferCmsOutput } from '@@sf/content';
+
+/*
+  Os ícones moram AQUI, e o conteúdo guarda só a chave: o UnoCSS varre apenas
+  `src/`, então uma classe escrita no JSON sairia no HTML sem CSS nenhum.
+*/
+export const icones = {
+  dor: 'i-ph-pill',
+  nariz: 'i-ph-wind',
+  digestao: 'i-ph-bowl-food',
+  curativo: 'i-ph-bandaids',
+  aparelho: 'i-ph-heartbeat',
+  glicemia: 'i-ph-drop',
+  vitamina: 'i-ph-sun',
+  fralda: 'i-ph-package',
+};
+
+export const cmsFields = ({
+  title: {
+    widget: 'string',
+    label: { pt: 'Título', en: 'Title' },
+  },
+  items: {
+    widget: 'list',
+    label: { pt: 'Atalhos', en: 'Shortcuts' },
+    summary: '{{fields.title}}',
+    fields: {
+      title: {
+        widget: 'string',
+        label: { pt: 'Nome', en: 'Name' },
+      },
+      subtitle: {
+        widget: 'string',
+        label: { pt: 'Apoio', en: 'Support text' },
+      },
+      href: {
+        widget: 'string',
+        label: { pt: 'Link', en: 'Link' },
+      },
+      icon: {
+        widget: 'select',
+        label: { pt: 'Ícone', en: 'Icon' },
+        options: Object.keys(icones),
+      },
+    },
+  },
+}) as const satisfies CmsFields;
+
+export type Props = InferCmsOutput<typeof cmsFields>;
+const { title = 'Para o que você precisa', items = [] } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="ui-section">
+    <h2 class="mb-5 text-2xl text-base-900 ui-text-brand md:text-3xl">
+      {title}
+    </h2>
+    <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {items.map((item) => (
+        <li>
+          <a
+            href={item.href || '/s'}
+            class="group flex h-full items-center gap-3 rounded-md border border-base-200
+            bg-white p-3 no-underline transition hover:border-primary"
+          >
+            <span class="grid size-12 shrink-0 place-items-center rounded-md bg-primary/10">
+              <i class:list={[icones[item.icon as keyof typeof icones], 'text-2xl text-primary']}></i>
+            </span>
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold leading-tight text-base-900 md:text-base">
+                {item.title}
+              </h3>
+              {item.subtitle && (
+                <p class="mt-0.5 break-words text-xs text-base-600 [hyphens:auto]">{item.subtitle}</p>
+              )}
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

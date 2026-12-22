@@ -1,8 +1,13 @@
 ---
 import { usePageSections } from '@@sf/layouts/use-page-main';
+import useSharedData from '@@sf/composables/use-shared-data';
+import { buscarRelacionados } from '~/lib/relacionados';
+import { anexarSpecs } from '~/lib/specs';
 import Breadcrumbs from '~/components/Breadcrumbs.vue';
 import DocBanners from '~/components/DocBanners.vue';
 import DocDescription from '~/components/DocDescription.vue';
+import BeneficiosSection from '~/sections/BeneficiosSection.astro';
+import CategoriasSection from '~/sections/CategoriasSection.astro';
 import BannersGridSection from '~/sections/BannersGridSection.astro';
 import ContentEntrySection from '~/sections/ContentEntrySection.astro';
 import CustomHtmlSection from '~/sections/CustomHtmlSection.astro';
@@ -15,11 +20,25 @@ import EquivalenteSection from '~/sections/EquivalenteSection.astro';
 const { routeContext } = Astro.locals;
 const { sections } = await usePageSections({
   routeContext,
-  handleCustomSection: async (type, content) => {
-    if (type === 'c:foo') return { props: { ...content, foo: 'bar' } };
-    return { props: content };
-  },
+  handleCustomSection: async (type, content) => ({ props: content }),
 });
+const { resource, doc } = routeContext.apiContext || {};
+if (resource === 'products' && doc) {
+  /* Produto cuja categoria veio sem `slug` gerava `/undefined` na trilha. */
+  const semSlug = (doc as any).categories?.filter(({ slug }: any) => !slug) || [];
+  if (semSlug.length) {
+    const { value: todas } = await useSharedData({ field: 'categories' });
+    semSlug.forEach((categoria: any) => {
+      categoria.slug = todas?.find(({ _id }) => _id === categoria._id)?.slug;
+    });
+  }
+  await Promise.all(sections.map(async ({ type, props }: any) => {
+    if (type !== 'related-products') return;
+    props.products = await buscarRelacionados(doc as any, props.limit) || props.products;
+  }));
+}
+/* A busca não devolve especificação; os cards precisam dela já no HTML. */
+await anexarSpecs(sections.flatMap(({ props }: any) => props?.products || []));
 const { cmsContent } = routeContext;
 /* `apiContext` is surelly set here (from Main.astro)
 cause route resource is required to define sections from content. */
@@ -59,8 +78,10 @@ cause route resource is required to define sections from content. */
         return <ProductDetailsSection {...props} />;
       case 'c:equivalente':
         return <EquivalenteSection {...props} />;
-      case 'c:foo':
-        return <div data-foo={props.foo}></div>;
+      case 'c:beneficios':
+        return <BeneficiosSection {...props} />;
+      case 'c:categorias':
+        return <CategoriasSection {...props} />;
       default:
         return <div data-section={type}></div>;
     }

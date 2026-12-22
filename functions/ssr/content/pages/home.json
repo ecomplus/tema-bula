@@ -44,6 +44,85 @@
   },
   "sections": [
     {
+      "type": "c:beneficios",
+      "items": [
+        {
+          "title": "Farmacêutico no chat",
+          "subtitle": "Em horário comercial",
+          "icon": "stethoscope"
+        },
+        {
+          "title": "Receita pelo celular",
+          "subtitle": "Conferida antes do envio",
+          "icon": "prescription"
+        },
+        {
+          "title": "Uso contínuo",
+          "subtitle": "Chega antes de acabar",
+          "icon": "calendar-check"
+        },
+        {
+          "title": "Frete grátis",
+          "subtitle": "Acima de {frete}",
+          "icon": "truck"
+        }
+      ]
+    },
+    {
+      "type": "c:categorias",
+      "title": "Para o que você precisa",
+      "items": [
+        {
+          "title": "Dor e febre",
+          "subtitle": "Analgésico e antitérmico",
+          "href": "/farmacinha?f%5Cspecifications.tipo.value=dor%20e%20febre",
+          "icon": "dor"
+        },
+        {
+          "title": "Nariz",
+          "subtitle": "Soro e descongestionante",
+          "href": "/farmacinha?f%5Cspecifications.tipo.value=nariz",
+          "icon": "nariz"
+        },
+        {
+          "title": "Digestão",
+          "subtitle": "Antiácido",
+          "href": "/farmacinha?f%5Cspecifications.tipo.value=digestao",
+          "icon": "digestao"
+        },
+        {
+          "title": "Curativos",
+          "subtitle": "Adesivo e gaze",
+          "href": "/farmacinha?f%5Cspecifications.tipo.value=curativo",
+          "icon": "curativo"
+        },
+        {
+          "title": "Pressão",
+          "subtitle": "Aparelho de braço",
+          "href": "/cuidado-continuo?f%5Cspecifications.tipo.value=aparelho",
+          "icon": "aparelho"
+        },
+        {
+          "title": "Glicemia",
+          "subtitle": "Monitor e tiras",
+          "href": "/cuidado-continuo?f%5Cspecifications.tipo.value=glicemia",
+          "icon": "glicemia"
+        },
+        {
+          "title": "Vitaminas",
+          "subtitle": "Uso diário",
+          "href": "/cuidado-continuo?f%5Cspecifications.tipo.value=vitamina",
+          "icon": "vitamina"
+        },
+        {
+          "title": "Fraldas",
+          "subtitle": "Geriátrica",
+          "href": "/cuidado-continuo?f%5Cspecifications.tipo.value=fralda",
+          "icon": "fralda"
+        }
+      ]
+    },
+    {
       "type": "c:equivalente",
       "title": "O mesmo remédio, mais barato"
     },

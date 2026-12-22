@@ -7,6 +7,8 @@ import { cmsFields as searchShowcaseFields } from '~/sections/SearchShowcaseSect
 import { cmsFields as contentEntryFields } from '~/sections/ContentEntrySection.astro';
 import { cmsFields as customHtmlFields } from '~/sections/CustomHtmlSection.astro';
 import { cmsFields as productDetailsFields } from '~/sections/ProductDetailsSection.astro';
+import { cmsFields as beneficiosFields } from '~/sections/BeneficiosSection.astro';
+import { cmsFields as categoriasFields } from '~/sections/CategoriasSection.astro';
 
 export async function GET() {
   const cmsConfig: CmsConfigExtend = {
@@ -32,15 +34,17 @@ export async function GET() {
           label: 'Vitrine de produtos e busca',
           fields: searchShowcaseFields,
         },
-        /*
-        'c:foo': {
-          label: 'Bar',
+        'c:equivalente': {
+          label: 'Equivalente de medicamento',
         },
-        'c:foo-with-fields': {
-          label: 'Bar with fields',
-          fields: fooBarFields,
+        'c:beneficios': {
+          label: 'Faixa de benefícios',
+          fields: beneficiosFields,
         },
-        */
+        'c:categorias': {
+          label: 'Atalhos visuais',
+          fields: categoriasFields,
+        },
         'content-entry': {
           label: 'Bloco de conteúdo',
           fields: contentEntryFields,
@@ -74,6 +78,15 @@ export async function GET() {
     settingsMetafields: {
     },
     headerCustom: {
+      atalhos: {
+        widget: 'list',
+        label: { pt: 'Atalhos do menu', en: 'Menu shortcuts' },
+        summary: '{{fields.title}}',
+        fields: {
+          title: { widget: 'string', label: { pt: 'Texto', en: 'Text' } },
+          href: { widget: 'string', label: { pt: 'Link', en: 'Link' } },
+        },
+      },
     },
     footerCustom: {
     },
