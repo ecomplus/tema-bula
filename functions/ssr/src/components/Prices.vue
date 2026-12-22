@@ -55,7 +55,9 @@
         <small v-if="!discountLabel">
           {{ `${$t.i19asOf} ` }}
         </small>
-        <span>{{ $money(priceWithDiscount) }}</span>
+        <span :class="isBig && 'text-xl font-bold text-base-900'">
+          {{ $money(priceWithDiscount) }}
+        </span>
         <small v-if="discountLabel">
           {{ ` ${discountLabel}` }}
         </small>

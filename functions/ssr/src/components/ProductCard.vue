@@ -14,21 +14,19 @@
      está comprando é dipirona 500 mg — e é lendo essa linha, repetida em toda
      tela, que ele aprende.
 
-  3. A LINHA DE EQUIVALENTE. "Mesma substância a partir de R$ X" é a única
-     mensagem do conjunto inteiro em que a loja ajuda o cliente a NÃO comprar
-     o produto que ele abriu. Numa farmácia isso é o que constrói recompra:
-     quem economizou uma vez volta.
+  3. O PREÇO POR COMPRIMIDO. Caixa de 10 por R$ 8,90 ou de 20 por R$ 12,90? A
+     conta que o cliente faz de cabeça na farmácia sai pronta, calculada da
+     apresentação cadastrada.
 
-  ── ⚠️ A TARJA AQUI É SIMULADA, E ISSO IMPORTA MAIS DO QUE NAS OUTRAS ─────
-  Nos outros temas o dado estático é uma spec: mostrar "Drop 10 mm" errado é
-  feio. Aqui o dado estático é CLASSIFICAÇÃO LEGAL, e mostrá-la errada é outra
-  categoria de problema.
+  ── ⚠️ A TARJA VEM DO CADASTRO, E DE LUGAR NENHUM MAIS ─────────────────
+  Nos outros temas o dado errado é uma spec: mostrar "Drop 10 mm" num tênis de
+  6 mm é feio. Aqui o dado é CLASSIFICAÇÃO LEGAL, e errar é outra categoria de
+  problema.
 
-  Por isso: `tarjaDoSku()` deriva a faixa de um hash do SKU só para que o fluxo
-  fique visível na demonstração. NENHUMA loja real pode derivar tarja de
-  qualquer coisa que não seja o cadastro do produto — em produção isso vira
-  `specifications.tarja`, alimentada do ERP/distribuidor. Consta no README, na
-  seção de pendências, e a própria home avisa o visitante.
+  Por isso a faixa lê `specifications.tarja` e não tem valor padrão. Produto sem
+  tarja cadastrada mostra a classe dele (produto para saúde, suplemento), nunca
+  "venda livre" por omissão. Em produção o campo é alimentado pelo cadastro do
+  distribuidor.
 
   Botão dentro de `<a>` navega ao clicar — por isso a linha de ações fica FORA
   do `ALink` e a moldura passou para a div que envolve os dois. Mesma armadilha
@@ -48,7 +46,7 @@
       <span
         class="ui-tarja"
         :class="tarja.classe"
-      >{{ tarja.rotulo }}</span>
+      >{{ tarja.rotulo || '&nbsp;' }}</span>
 
       <ALink :href="link" class="flex grow flex-col p-3 no-underline">
         <div class="relative overflow-hidden rounded bg-base-50">
@@ -70,7 +68,7 @@
         </div>
 
         <!-- Substância e dosagem primeiro; nome comercial depois. -->
-        <span class="mt-3 ui-ativo">Dipirona sódica 500 mg</span>
+        <span class="mt-3 ui-ativo">{{ substancia || apresentacao || '&nbsp;' }}</span>
         <component
           :is="headingTag"
           class="mt-0.5 line-clamp-2 text-base font-semibold leading-snug"
@@ -88,15 +86,11 @@
           </span>
 
           <!--
-            A mensagem que faz o cliente voltar. Só aparece em item sem tarja:
-            trocar por equivalente é decisão de quem prescreve quando há
-            receita no meio.
+            Preço por unidade é o que compara caixa de 10 com caixa de 20, e é
+            conta: preço dividido pelo que vem na apresentação.
           -->
-          <p v-if="isActive && !tarja.exigeReceita" class="mt-2">
-            <span class="ui-economia">
-              <i class="size-3.5 i-ph-arrow-down"></i>
-              Genérico a partir de R$ 8,90
-            </span>
+          <p v-if="isActive && precoPorUnidade" class="mt-2">
+            <span class="ui-economia">{{ precoPorUnidade }}</span>
           </p>
         </div>
       </ALink>
@@ -129,9 +123,10 @@
         <button
           v-else
           class=":uno: w-full ui-btn-sm ui-btn-primary"
+          :aria-label="`${$t.i19addToCart}: ${title}`"
           @click.stop.prevent="loadToCart(1)"
         >
-          {{ $t.i19addToCart }}
+          Adicionar
         </button>
       </div>
     </div>
@@ -139,10 +134,12 @@
 </template>
 
 <script setup lang="ts">
+import { formatMoney, price as getPrice } from '@ecomplus/utils';
 import {
   type Props as UseProductCardProps,
   useProductCard,
 } from '@@sf/composables/use-product-card';
+import { numeroSpec, textoSpec, useSpecs } from '~/lib/specs';
 import Prices from '~/components/Prices.vue';
 
 export type Props = UseProductCardProps & {
@@ -165,42 +162,41 @@ const {
 } = useProductCard(props as UseProductCardProps);
 const card = ref<HTMLElement | null>(null);
 
-/*
-  ⚠️ SIMULAÇÃO — ver o comentário longo no topo do arquivo.
-
-  Deriva a tarja de um hash do SKU só para que a demonstração mostre os dois
-  fluxos (compra direta e item que pede receita) na mesma vitrine. Se todos os
-  cards trouxessem a mesma faixa, a metade mais importante do tema ficaria
-  invisível no print e no clique.
-
-  Determinístico de propósito: o mesmo produto tem sempre a mesma faixa entre
-  recarregamentos, senão a vitrine pisca de estado a cada visita.
-
-  Em produção: `product.specifications?.tarja?.[0]?.value`, e nada mais.
-*/
 type Tarja = { rotulo: string; classe: string; exigeReceita: boolean };
 
-const TARJAS: Record<string, Tarja> = {
-  vermelha: {
-    rotulo: 'Venda sob prescrição médica',
-    classe: 'ui-tarja-vermelha',
-    exigeReceita: true,
-  },
-  livre: {
-    rotulo: 'Venda livre — sem receita',
+const specs = useSpecs(product);
+const substancia = computed(() => {
+  return [textoSpec(specs.value, 'principio_ativo'), textoSpec(specs.value, 'dosagem')]
+    .filter(Boolean).join(' ');
+});
+const apresentacao = computed(() => textoSpec(specs.value, 'apresentacao'));
+const tarja = computed<Tarja>(() => {
+  const valor = textoSpec(specs.value, 'tarja');
+  if (/vermelha/i.test(valor)) {
+    return {
+      rotulo: 'Venda sob prescrição médica',
+      classe: 'ui-tarja-vermelha',
+      exigeReceita: true,
+    };
+  }
+  if (/preta/i.test(valor)) {
+    return {
+      rotulo: 'Venda com retenção de receita',
+      classe: 'ui-tarja-preta',
+      exigeReceita: true,
+    };
+  }
+  return {
+    rotulo: /livre/i.test(valor)
+      ? 'Venda livre — sem receita' : textoSpec(specs.value, 'classe'),
     classe: 'ui-tarja-livre',
     exigeReceita: false,
-  },
-};
-
-const tarjaDoSku = (sku?: string): Tarja => {
-  if (!sku) return TARJAS.livre;
-  let soma = 0;
-  for (let i = 0; i < sku.length; i++) soma += sku.charCodeAt(i);
-  /* Uma em cada quatro com tarja: proporção que deixa o fluxo visível sem
-     transformar a vitrine numa parede de "precisa de receita". */
-  return soma % 4 === 0 ? TARJAS.vermelha : TARJAS.livre;
-};
-
-const tarja = computed(() => tarjaDoSku(product.sku));
+  };
+});
+const precoPorUnidade = computed(() => {
+  const [, unidade] = apresentacao.value.match(/^\d+ (comprimido|cápsula|tira|unidade)s/) || [];
+  const quantidade = numeroSpec(specs.value, 'apresentacao');
+  if (!unidade || quantidade < 2) return '';
+  return `${formatMoney(getPrice(product) / quantidade)} por ${unidade}`;
+});
 </script>

@@ -45,15 +45,15 @@
   "modules": {
     "list_payments": {
       "installments_option": {
-        "max_number": null,
-        "monthly_interest": null,
+        "max_number": 3,
+        "monthly_interest": 0,
         "min_installment": null
       },
       "discount_option": {
-        "label": null,
-        "apply_at": null,
-        "type": null,
-        "value": null
+        "label": "à vista no Pix",
+        "apply_at": "total",
+        "type": "percentage",
+        "value": 5
       },
       "loyalty_points_program": {
         "id": null,

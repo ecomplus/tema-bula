@@ -1,6 +1,6 @@
 <template>
   <section v-if="hasSpecs" class="ui-section">
-    <Collapse :title="title || $t.i19specifications">
+    <Collapse :title="title || $t.i19specifications" open>
       <ul>
         <li
           v-for="(grid, gridId) in specifications"
@@ -9,7 +9,7 @@
           py-2 sm:grid-cols-3 [&:not(:last-child)]:border-b"
         >
           <span class="text-base-700">
-            {{ getGridTitle(`${gridId}`, grids || []) }}
+            {{ tituloSpec(`${gridId}`, getGridTitle(`${gridId}`, grids || [])) }}
           </span>
           <strong class="font-semibold sm:col-span-2">
             {{ getSpecTextValue(product, `${gridId}`, grids) }}
@@ -26,6 +26,7 @@ import {
   gridTitle as getGridTitle,
   specTextValue as getSpecTextValue,
 } from '@ecomplus/utils';
+import { tituloSpec } from '~/lib/specs';
 import Collapse from '~/components/Collapse.vue';
 
 export type Props = {
@@ -33,7 +34,12 @@ export type Props = {
   title?: string;
 }
 const props = defineProps<Props>();
-const specifications = computed(() => props.product.specifications || {});
+/* Repetem o que a ficha já diz melhor, ou só existem para o filtro. */
+const ocultas = ['assinavel', 'veiculo'];
+const specifications = computed(() => {
+  return Object.fromEntries(Object.entries(props.product.specifications || {})
+    .filter(([chave]) => !ocultas.includes(chave)));
+});
 const hasSpecs = computed(() => Object.keys(specifications.value).length);
 const { grids } = globalThis.$storefront.data;
 </script>

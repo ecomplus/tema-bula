@@ -1,60 +1,28 @@
 <template>
-  <div class="-mx-4 flex w-screen gap-3
-    sm:mx-0 sm:w-full md:h-[525px] 2xl:gap-5">
-    <Carousel
+  <div class="flex gap-3">
+    <ul
       v-if="pictures.length > 1"
-      axis="y"
-      class="group hidden w-[300px] shrink-0 md:block"
+      class="hidden max-h-[44rem] w-20 shrink-0 flex-col gap-2 overflow-y-auto p-0.5 md:flex"
     >
-      <li
-        v-for="i in Math.ceil(pictures.length / 2)"
-        :key="i"
-        class="grid w-full grid-cols-2 gap-3 px-1 pb-3"
-        :class="i === 1 && 'pt-1'"
-      >
-        <template
-          v-for="index in [1, 2].map(ii => (i - 1) * 2 + (ii - 1))"
-          :key="`${i}-${index}`"
+      <li v-for="(picture, i) in pictures" :key="`t-${i}`">
+        <button
+          type="button"
+          class="block w-full overflow-hidden rounded border-2 transition-colors"
+          :class="i === activeIndex
+            ? 'border-base-900' : 'border-transparent hover:border-base-300'"
+          :aria-label="`${$t.i19picture} ${i + 1}`"
+          @click="activeIndex = i"
         >
-          <button
-            v-if="index < pictures.length"
-            class="block rounded bg-secondary-100 md:h-[175px]"
-            @click="activeIndex = index"
-          >
-            <AImg
-              :picture="pictures[index]"
-              class="size-full rounded border-2 object-cover opacity-90
-              ring-secondary/10 transition-colors"
-              :class="index === activeIndex
-                ? 'border-secondary/50 ring-4 cursor-auto'
-                : 'border-transparent hover:border-primary'
-                  + ' hover:ring-4 hover:ring-primary/20'"
-            />
-          </button>
-        </template>
+          <AImg :picture="picture" class="aspect-square w-full object-cover" />
+        </button>
       </li>
-      <template #controls>
-        <span>
-          <CarouselControl
-            v-if="pictures.length > 6"
-            class="!bottom-3 !left-1/2
-            -ml-5 size-10 rounded-full bg-white/60 text-xl
-            text-primary opacity-0 shadow-sm
-            ring-1 ring-black/5 hover:bg-primary-300/60
-            group-hover:opacity-90"
-          />
-          <span class="absolute bottom-0 block h-2 w-full
-            bg-gradient-to-b from-transparent to-white"></span>
-        </span>
-      </template>
-    </Carousel>
-    <div class="relative aspect-square h-full grow md:aspect-auto">
+    </ul>
+    <div class="relative -mx-4 min-w-0 grow sm:mx-0">
       <Carousel
         as="div"
         v-model:index="activeIndex"
-        class="mx-auto size-full max-w-[525px]
-        text-base-600 [&>*]:h-full
-        [&_i]:mx-2 [&_i]:text-2xl [&_i]:i-arrow-right"
+        class="aspect-square w-full overflow-hidden bg-base-100 text-base-600
+        sm:rounded [&>*]:h-full [&_i]:mx-2 [&_i]:text-2xl [&_i]:i-arrow-right"
         :class="isLoadingLightbox && 'opacity-80'"
         :id="psId"
       >
@@ -73,7 +41,7 @@
           <AImg
             :picture="picture"
             preferred-size="big"
-            class="size-full rounded object-cover"
+            class="size-full object-cover"
             :fetchpriority="i === 0 ? 'high' : 'low'"
             :loading="i === 0 ? 'eager' : 'lazy'"
           />

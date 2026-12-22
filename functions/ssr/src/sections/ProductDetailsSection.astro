@@ -23,9 +23,20 @@ const product = apiContext.resource === 'products' && apiContext.doc;
 
 {product && <>
   <ProductDetails {product} client:sf="load">
-    <Fragment slot="description">
-      {hasDescription && <DocDescription apiDoc={product} />}
-      {hasSpecifications && <ProductSpecifications {product} />}
-    </Fragment>
+    <div
+      slot="description"
+      class="mt-10 grid grid-cols-1 items-start gap-x-8 border-t border-base-200
+      pt-6 lg:grid-cols-12 2xl:gap-x-14"
+    >
+      {hasDescription && product.body_html && (
+        <DocDescription
+          apiDoc={product}
+          class="!m-0 !w-full !max-w-none lg:col-span-7 [&>details]:!mx-0"
+        />
+      )}
+      {hasSpecifications && (
+        <ProductSpecifications {product} class="!m-0 !w-full !max-w-none lg:col-span-5" />
+      )}
+    </div>
   </ProductDetails>
 </>}
